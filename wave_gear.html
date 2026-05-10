@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAVE GEAR v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --teal:#3AABA8; --cream:#F5E4C4; --orange:#E88A0A; --blue:#2E8EC4;
+  --ink:#21303f; --muted:#6c7a89; --rule:#e2dccb; --bg:#FAF4E6; --paper:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Noto Sans JP','Hiragino Sans',sans-serif;background:var(--cream);color:var(--ink);font-size:14px;line-height:1.5;padding-bottom:36px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+.warn-banner{position:sticky;top:0;background:#C94040;color:#fff;font-weight:700;text-align:center;padding:8px;display:none;z-index:50}
+.warn-banner.show{display:block}
+header.header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#fff;border-bottom:2px solid var(--rule);position:sticky;top:0;z-index:30;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+.badge{width:42px;height:42px;background:var(--teal);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:18px;letter-spacing:.5px}
+.title{font-size:18px;font-weight:900;letter-spacing:.5px;line-height:1}
+.subtitle{font-size:10px;color:var(--muted);letter-spacing:1.5px;font-weight:600;margin-top:3px}
+.hz{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--blue);background:#eaf3fa;padding:6px 10px;border-radius:6px;border:1px solid #d2e6f3}
+.hz.zero{background:#fbeded;color:#C94040;border-color:#f1cccc}
+.ble-area{display:flex;align-items:center;gap:8px}
+.ble-dot{width:12px;height:12px;border-radius:50%;background:#bbb;display:inline-block}
+.ble-dot.on{background:var(--teal);box-shadow:0 0 0 4px rgba(58,171,168,.18)}
+.ble-btn{background:var(--teal);color:#fff;border:none;border-radius:8px;font-weight:700;padding:8px 16px;font-size:13px}
+.ble-btn.connected{background:#C94040}
+nav.nav{display:flex;gap:6px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--rule);overflow-x:auto;position:sticky;top:62px;z-index:20}
+nav.nav button{background:transparent;border:1px solid var(--rule);border-radius:6px;padding:7px 14px;font-weight:700;font-size:13px;color:var(--muted);white-space:nowrap}
+nav.nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav.nav button:disabled{opacity:.45;cursor:not-allowed}
+main{padding:14px 16px;max-width:1200px;margin:0 auto}
+.view{display:none}
+.view.active{display:block}
+.card{background:var(--paper);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:900;color:var(--ink)}
+.card h3{margin:14px 0 8px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.muted{color:var(--muted);font-size:12px}
+.btn{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-weight:700;font-size:13px}
+.btn.outline{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.danger{background:#C94040}
+.btn.orange{background:var(--orange)}
+.btn.blue{background:var(--blue)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.modes{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.modes button{background:#fff;border:1.5px solid var(--rule);border-radius:6px;padding:8px 14px;font-weight:700;font-size:12px;color:var(--muted)}
+.modes button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+.live-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.live-tile{background:#fafafa;border-radius:8px;padding:10px 8px;text-align:center;border:1px solid var(--rule);position:relative;overflow:hidden}
+.live-tile .lt-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+.live-tile .lt-val{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05;margin-top:4px;color:var(--ink)}
+.live-tile .lt-max{font-size:10px;color:var(--muted);margin-top:2px}
+.live-tile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--col)}
+
+.label-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:6px}
+.label-row .lbl-cell{display:flex;flex-direction:column;gap:3px}
+.label-row .lbl-cell input{padding:6px 8px;border:1px solid var(--rule);border-radius:5px}
+.label-row .lbl-cell .lbl-tag{font-size:10px;color:var(--muted);font-weight:600}
+
+.charts-area{margin-bottom:14px}
+.chart-wrap{position:relative;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--rule);height:170px;margin-bottom:10px}
+.chart-wrap.tall{height:300px}
+.chart-wrap .chart-title{position:absolute;top:6px;left:10px;font-size:11px;font-weight:700;color:var(--muted);z-index:1}
+
+.tabs{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.tabs button{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:6px 10px;font-weight:700;font-size:11px;color:var(--muted)}
+.tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.rec-area{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0;padding:12px;background:#fafafa;border-radius:8px;border:1px solid var(--rule)}
+.rec-area .timer{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);min-width:90px;text-align:center}
+.rec-area .timer.recording{color:#C94040}
+
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px}
+.summary-col{padding:10px;border-radius:8px;border:1px solid var(--rule);background:#fff;border-left:5px solid var(--col)}
+.summary-col h4{margin:0 0 6px;font-size:13px;font-weight:900}
+.summary-col table{width:100%;border-collapse:collapse;font-size:11.5px}
+.summary-col table td{padding:2px 0;font-variant-numeric:tabular-nums}
+.summary-col table td:first-child{color:var(--muted)}
+.summary-col table td:last-child{text-align:right;font-weight:700}
+
+.take-list .take-card{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin-bottom:8px;border-left:6px solid var(--col)}
+.take-list .take-card .th{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.take-list .take-card .name{font-weight:900;font-size:15px}
+.take-list .take-card .meta{font-size:11px;color:var(--muted);margin-top:3px}
+.take-list .take-card .memo{font-size:12px;margin-top:4px;color:#566}
+
+.cmp-checks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cmp-check{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1.5px solid var(--col);border-radius:20px;font-weight:700;font-size:12px;background:#fff;cursor:pointer;user-select:none}
+.cmp-check.off{opacity:.3}
+.cmp-check input{display:none}
+.stats-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+.stats-table th,.stats-table td{padding:5px 6px;border:1px solid var(--rule);text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats-table th{background:#fafafa;font-weight:700;color:var(--muted)}
+.stats-table td.best{background:#e7f5e7;font-weight:700}
+.stats-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+.diag-toggle{background:transparent;border:1px solid var(--rule);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--muted);font-weight:700}
+.diag-body{display:none;margin-top:10px}
+.diag-body.show{display:block}
+.diag-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:8px 0}
+.diag-stats .ds{background:#fafafa;border:1px solid var(--rule);border-radius:6px;padding:6px 8px}
+.diag-stats .ds .k{font-size:10px;color:var(--muted)}
+.diag-stats .ds .v{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.diag-raw{background:#1a1a22;color:#cde;font-family:'Menlo','Consolas',monospace;font-size:11px;padding:10px;border-radius:6px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:12px;padding:18px;max-width:380px;width:100%;box-shadow:0 6px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 10px;font-size:15px;font-weight:900}
+.modal label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin:8px 0 3px}
+.modal input,.modal textarea{width:100%;padding:8px;border:1px solid var(--rule);border-radius:6px;font-size:14px}
+.modal .btns{display:flex;gap:6px;margin-top:14px;justify-content:flex-end}
+
+footer.foot{padding:16px;text-align:center;font-size:11px;color:var(--muted)}
+@media (max-width:600px){
+  .title{font-size:16px}.subtitle{font-size:9px;letter-spacing:1px}
+  .badge{width:36px;height:36px;font-size:16px}
+  .live-tile .lt-val{font-size:18px}
+  .chart-wrap{height:140px}.chart-wrap.tall{height:240px}
+  .ble-btn{padding:7px 11px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="warn-banner" id="warnBanner">⚠ データ形式が想定外です。診断ログを確認してください。</div>
+
+<header class="header">
+  <div class="logo">
+    <div class="badge">WG</div>
+    <div>
+      <div class="title">WAVE GEAR</div>
+      <div class="subtitle">UNIVERSAL WAVEFORM VIEWER v1.0</div>
+    </div>
+  </div>
+  <div class="hz zero" id="hzLbl">– Hz</div>
+  <div class="ble-area">
+    <span class="ble-dot" id="bleDot"></span>
+    <button class="ble-btn" id="bleBtn" onclick="toggleBLE()">BLE接続</button>
+  </div>
+</header>
+
+<nav class="nav">
+  <button data-view="v-connect" class="active" onclick="goTo('v-connect')">① 接続</button>
+  <button data-view="v-meas" id="navMeas" onclick="goTo('v-meas')" disabled>② 測定</button>
+  <button data-view="v-takes" id="navTakes" onclick="goTo('v-takes')" disabled>③ テイク</button>
+  <button data-view="v-compare" id="navCompare" onclick="goTo('v-compare')" disabled>④ 比較</button>
+</nav>
+
+<main>
+  <!-- ===== ① 接続 ===== -->
+  <section class="view active" id="v-connect">
+    <div class="card">
+      <h2>① ブルーボードに接続</h2>
+      <p class="muted">SchooMy_001 を選択してください。Chrome (PC/Android) または iPad の Bluefy で動きます。</p>
+      <button class="btn" onclick="toggleBLE()" id="connectMainBtn">BLE 接続</button>
+      <p class="muted" style="margin-top:10px" id="connectHint">未接続。接続するとデータ形式に応じて画面が自動で組み上がります。</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <h2 style="margin:0">診断ログ</h2>
+        <button class="diag-toggle" onclick="toggleDiag()" id="diagBtn">▶ 開く</button>
+      </div>
+      <div class="diag-body" id="diagBody">
+        <p class="muted">受信データの直近 20 行と、累計バイト・行数・成功/失敗カウンタを表示します。問題切り分け用。</p>
+        <div class="diag-stats">
+          <div class="ds"><div class="k">受信バイト</div><div class="v" id="dsBytes">0</div></div>
+          <div class="ds"><div class="k">受信行数</div><div class="v" id="dsLines">0</div></div>
+          <div class="ds"><div class="k">パース成功</div><div class="v" id="dsOk">0</div></div>
+          <div class="ds"><div class="k">パース失敗</div><div class="v" id="dsFail">0</div></div>
+          <div class="ds"><div class="k">直近1秒Hz</div><div class="v" id="dsHz">0</div></div>
+          <div class="ds"><div class="k">列数 N</div><div class="v" id="dsN">–</div></div>
+        </div>
+        <h3>直近の受信データ (生)</h3>
+        <div class="diag-raw" id="diagRaw">(まだ受信していません)</div>
+        <button class="btn outline" style="margin-top:8px" onclick="clearDiag()">診断カウンタをクリア</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ② 測定 ===== -->
+  <section class="view" id="v-meas">
+    <div class="card">
+      <h2>② 測定 / 記録</h2>
+      <p class="muted" id="measHint">接続して、データが流れ始めたら波形が出ます。</p>
+
+      <div class="modes">
+        <button data-mode="A" class="active" onclick="setMode('A')">並べて表示</button>
+        <button data-mode="B" onclick="setMode('B')">重ねて表示</button>
+        <button data-mode="C" onclick="setMode('C')">1値拡大</button>
+      </div>
+
+      <div class="tabs" id="modeCTabs" style="display:none"></div>
+
+      <div class="live-tiles" id="liveTiles"></div>
+
+      <h3>ラベル</h3>
+      <div class="label-row" id="labelRow"></div>
+
+      <div class="charts-area" id="chartsArea"></div>
+
+      <div class="rec-area">
+        <button class="btn orange" id="btnRec" onclick="startRec()" disabled>● 記録開始</button>
+        <button class="btn danger" id="btnStop" onclick="stopRec()" disabled>■ 停止</button>
+        <button class="btn" id="btnSave" onclick="openSaveDialog()" disabled>💾 保存して次へ</button>
+        <div class="timer" id="timerDisp">00:00.0</div>
+        <span class="muted" id="recCountInfo"></span>
+      </div>
+
+      <div id="summaryArea" style="display:none">
+        <h3>集計サマリー</h3>
+        <div class="summary-grid" id="summaryGrid"></div>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn outline" onclick="goTo('v-takes')">③ テイク確認 →</button>
+        <button class="btn outline" onclick="goTo('v-compare')">④ 比較画面 →</button>
+        <button class="btn danger" onclick="resetAll()">最初からやり直す</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ③ テイク確認 ===== -->
+  <section class="view" id="v-takes">
+    <div class="card">
+      <h2>③ 保存済みテイク</h2>
+      <p class="muted" id="takesHint">記録 → 停止 → 保存して次へ で蓄積したテイクの一覧です。</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn" onclick="exportAll()">📦 全テイクをまとめて CSV</button>
+        <button class="btn outline" onclick="goTo('v-meas')">② 測定に戻る</button>
+        <button class="btn outline" onclick="goTo('v-compare')">④ 比較画面 →</button>
+      </div>
+      <div class="take-list" id="takeList"></div>
+    </div>
+  </section>
+
+  <!-- ===== ④ 比較 ===== -->
+  <section class="view" id="v-compare">
+    <div class="card">
+      <h2>④ テイク比較</h2>
+      <div class="cmp-checks" id="cmpChecks"></div>
+      <div class="modes">
+        <button data-cmpmode="overlay" class="active" onclick="setCmpMode('overlay')">重ね合わせ</button>
+        <button data-cmpmode="stack" onclick="setCmpMode('stack')">縦並び</button>
+      </div>
+      <div class="modes">
+        <button data-cmpaxis="pct" class="active" onclick="setCmpAxis('pct')">X軸: 進捗 %</button>
+        <button data-cmpaxis="ms" onclick="setCmpAxis('ms')">X軸: 実時間 ms</button>
+      </div>
+      <div id="cmpCharts"></div>
+      <h3>統計テーブル</h3>
+      <div class="stats-wrap"><table class="stats-table" id="cmpStats"></table></div>
+    </div>
+  </section>
+</main>
+
+<!-- 保存ダイアログ -->
+<div class="modal-overlay" id="saveDlg">
+  <div class="modal">
+    <h3>テイクを保存</h3>
+    <label>名前 (必須)</label>
+    <input id="saveName" placeholder="例: 田中_実験1">
+    <label>メモ (任意)</label>
+    <textarea id="saveMemo" rows="2" placeholder="例: 室温で測定"></textarea>
+    <div class="btns">
+      <button class="btn outline" onclick="closeSaveDialog()">キャンセル</button>
+      <button class="btn" onclick="confirmSave()">保存</button>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">© SchooMy, Inc. — WAVE GEAR v1.0</footer>
+
+<script>
+/* ============================================================
+   WAVE GEAR v1.0 — Universal Waveform Viewer
+   ============================================================ */
+
+const SVC_UUID='6e400001-b5b3-f393-e0a9-e50e24dcca9e';
+const TX_UUID ='6e400003-b5b3-f393-e0a9-e50e24dcca9e';
+const RX_UUID ='6e400002-b5b3-f393-e0a9-e50e24dcca9e';
+const TAKE_COLORS=['#3AABA8','#E88A0A','#2E8EC4','#C94040','#7B5EA7','#27AE60','#E91E63','#795548','#FF9800','#607D8B'];
+const COL_PALETTE=['#3AABA8','#E88A0A','#2E8EC4','#C94040','#7B5EA7','#27AE60','#E91E63','#795548','#FF9800','#607D8B','#009688','#673AB7'];
+const MAX_LIVE=200;
+const MAX_TAKES=10;
+const PARTIAL_FLUSH_MS=1000;        // 終端なし対応: 1秒溜まったら強制フラッシュ
+const MISMATCH_RESET_THRESHOLD=10;   // 連続列不一致でリセット
+const NULL_WARN_WINDOW_MS=5000;
+const NULL_WARN_THRESHOLD=10;
+const LS_LABELS_PREFIX='wavegear_labels_';
+const LS_MODE='wavegear_mode';
+const LS_DIAG_OPEN='wavegear_diag_open';
+
+/* ===== state ===== */
+let bleDevice=null, bleChar=null;
+let bleConnected=false;
+
+let partialLine='';
+let partialLineLastUpdate=0;
+let stats={bytes:0,lines:0,parseOk:0,parseFail:0};
+let recentRaw=[];
+let nullWarnTimes=[];
+
+let columnCount=0;
+let pendingMismatchN=0;
+let mismatchStreak=0;
+
+let liveBuffer=[]; // {t, values:[]}
+let recvTimes=[];  // ms timestamps for Hz
+let currentHz=0;
+
+let recording=false;
+let fullLog=[];
+let recStart=0;
+
+let takes=[];
+
+let labels=[];
+let waveMode=loadMode();
+let liveAxisIdx=0;
+
+// Chart.js instances
+let liveChartsA=[];      // mode A: per-column charts
+let liveChartB=null;     // mode B: overlay
+let liveChartC=null;     // mode C: single
+let liveChartLog=[];     // labels for x-axis (rolling indices)
+
+let timerInterval=null;
+let rafId=null;
+
+/* ===== Local storage ===== */
+function loadMode(){ try{ return localStorage.getItem(LS_MODE)||'A'; }catch(e){return 'A'} }
+function saveMode(){ try{ localStorage.setItem(LS_MODE, waveMode); }catch(e){} }
+function loadLabels(N){ try{ const r=localStorage.getItem(LS_LABELS_PREFIX+N); return r?JSON.parse(r):null; }catch(e){return null} }
+function saveLabels(N){ try{ localStorage.setItem(LS_LABELS_PREFIX+N, JSON.stringify(labels)); }catch(e){} }
+function loadDiagOpen(){ try{ return localStorage.getItem(LS_DIAG_OPEN)==='1'; }catch(e){return false} }
+function saveDiagOpen(v){ try{ localStorage.setItem(LS_DIAG_OPEN, v?'1':'0'); }catch(e){} }
+
+/* ===== view switching ===== */
+function goTo(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('nav.nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===id));
+  if(id==='v-takes') renderTakeList();
+  if(id==='v-compare') openCompare();
+}
+function refreshNavEnabled(){
+  document.getElementById('navMeas').disabled    = !bleConnected && takes.length===0;
+  document.getElementById('navTakes').disabled   = takes.length===0;
+  document.getElementById('navCompare').disabled = takes.length<2;
+}
+
+/* ===== diag ===== */
+function toggleDiag(){
+  const body=document.getElementById('diagBody');
+  body.classList.toggle('show');
+  const open=body.classList.contains('show');
+  document.getElementById('diagBtn').textContent = open?'▼ 閉じる':'▶ 開く';
+  saveDiagOpen(open);
+}
+function clearDiag(){
+  stats={bytes:0,lines:0,parseOk:0,parseFail:0};
+  recentRaw=[];
+  updateDiagUI();
+}
+function updateDiagUI(){
+  document.getElementById('dsBytes').textContent=stats.bytes;
+  document.getElementById('dsLines').textContent=stats.lines;
+  document.getElementById('dsOk').textContent=stats.parseOk;
+  document.getElementById('dsFail').textContent=stats.parseFail;
+  document.getElementById('dsHz').textContent=currentHz;
+  document.getElementById('dsN').textContent=columnCount||'–';
+  const raw=document.getElementById('diagRaw');
+  if(recentRaw.length===0){ raw.textContent='(まだ受信していません)'; }
+  else{ raw.textContent=recentRaw.slice(-20).join('\n'); }
+}
+
+/* ===== BLE ===== */
+async function toggleBLE(){
+  if(bleConnected){ disconnectBLE(); return; }
+  try{
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters:[{name:'SchooMy_001'}],
+      optionalServices:[SVC_UUID]
+    });
+    bleDevice.addEventListener('gattserverdisconnected', onDisconnect);
+    const server = await bleDevice.gatt.connect();
+    const svc = await server.getPrimaryService(SVC_UUID);
+    const tx  = await svc.getCharacteristic(TX_UUID);
+    // ★依頼書要件: addEventListener を先 → startNotifications を後
+    tx.addEventListener('characteristicvaluechanged', onBLEData);
+    await tx.startNotifications();
+    try{ bleChar = await svc.getCharacteristic(RX_UUID); }catch(e){ bleChar=null; }
+    setBLEState(true);
+    document.getElementById('connectHint').textContent='接続済。データを待機中…';
+    // 接続したら測定画面に進む
+    setTimeout(()=>goTo('v-meas'), 400);
+  }catch(e){
+    console.error('BLE error', e);
+    document.getElementById('connectHint').textContent='接続できませんでした: '+(e.message||e);
+  }
+}
+function disconnectBLE(){
+  try{ if(bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect(); }catch(e){}
+  setBLEState(false);
+}
+function onDisconnect(){ setBLEState(false); }
+function setBLEState(on){
+  bleConnected=on;
+  document.getElementById('bleDot').classList.toggle('on', on);
+  document.getElementById('bleBtn').textContent = on?'切断':'BLE接続';
+  document.getElementById('bleBtn').classList.toggle('connected', on);
+  document.getElementById('connectMainBtn').textContent = on?'切断':'BLE 接続';
+  document.getElementById('btnRec').disabled = !on;
+  refreshNavEnabled();
+}
+
+/* ===== receive ===== */
+function onBLEData(e){
+  const v=e.target.value;
+  stats.bytes += v.byteLength;
+  const chunk=new TextDecoder().decode(v);
+  partialLine += chunk;
+  partialLineLastUpdate = Date.now();
+  // ★A: 行終端の柔軟対応 \r\n / \n / \r
+  const parts = partialLine.split(/\r\n|\r|\n/);
+  partialLine = parts.pop();
+  for(const line of parts){
+    handleLine(line);
+  }
+  updateDiagUI();
+}
+function checkPartialLineTimeout(){
+  // ★B: 1秒以上溜まり続けていたら強制 1 行扱い
+  if(partialLine && Date.now() - partialLineLastUpdate > PARTIAL_FLUSH_MS){
+    const forced = partialLine;
+    partialLine='';
+    partialLineLastUpdate = Date.now();
+    handleLine(forced);
+    updateDiagUI();
+  }
+  // Hz 表示更新(ハートビート)
+  const now=Date.now();
+  recvTimes = recvTimes.filter(t => now - t <= 1000);
+  currentHz = recvTimes.length;
+  const hzEl=document.getElementById('hzLbl');
+  hzEl.textContent = (currentHz>0?currentHz:'0') + ' Hz';
+  hzEl.classList.toggle('zero', !bleConnected || currentHz===0);
+}
+function handleLine(rawLine){
+  const line=rawLine.replace(/ /g,'').trim();
+  if(!line) return;
+  stats.lines++;
+  recentRaw.push(line);
+  if(recentRaw.length>50) recentRaw.shift();
+  recvTimes.push(Date.now());
+
+  const tokens = line.split(',').map(s=>s.trim());
+  const values = tokens.map(t=>{
+    if(t==='') return null;
+    const x=parseFloat(t);
+    return isNaN(x)?null:x;
+  });
+
+  if(values.every(v=>v===null)){
+    stats.parseFail++;
+    pushNullWarn();
+    return;
+  }
+  stats.parseOk++;
+
+  // ★C: 列数の動的判定
+  const N = values.length;
+  if(columnCount===0){
+    setupForN(N);
+  } else if(N!==columnCount){
+    if(N===pendingMismatchN){ mismatchStreak++; }
+    else { pendingMismatchN=N; mismatchStreak=1; }
+    if(mismatchStreak>=MISMATCH_RESET_THRESHOLD){
+      // 再判定
+      console.log('WAVE GEAR: column count changed', columnCount, '→', N);
+      setupForN(N);
+      mismatchStreak=0;
+      pendingMismatchN=0;
+    }
+  } else {
+    mismatchStreak=0;
+    pendingMismatchN=0;
+  }
+
+  // 多い→先頭columnCount件、少ない→null埋め
+  let normalized;
+  if(values.length===columnCount) normalized=values;
+  else if(values.length>columnCount) normalized=values.slice(0,columnCount);
+  else { normalized=values.concat(Array(columnCount-values.length).fill(null)); }
+
+  const sample={t:Date.now(), values:normalized};
+  liveBuffer.push(sample);
+  if(liveBuffer.length>MAX_LIVE) liveBuffer.shift();
+  if(recording) fullLog.push(sample);
+}
+function pushNullWarn(){
+  const now=Date.now();
+  nullWarnTimes.push(now);
+  nullWarnTimes = nullWarnTimes.filter(t=>now-t<=NULL_WARN_WINDOW_MS);
+  if(nullWarnTimes.length>=NULL_WARN_THRESHOLD){
+    const banner=document.getElementById('warnBanner');
+    banner.classList.add('show');
+    clearTimeout(window._warnHideTimer);
+    window._warnHideTimer = setTimeout(()=>banner.classList.remove('show'), 6000);
+  }
+}
+
+/* ===== setup for N (initial or column count change) ===== */
+function setupForN(N){
+  columnCount=N;
+  // labels: load from LS or default
+  const saved=loadLabels(N);
+  if(saved && Array.isArray(saved) && saved.length===N){
+    labels=saved.slice();
+  } else {
+    labels=Array.from({length:N}, (_,i)=>'値'+(i+1));
+  }
+  liveBuffer=[];
+  fullLog = recording ? [] : fullLog; // 列変化時に記録中なら一旦リセット
+  buildMeasUI();
+  document.getElementById('measHint').textContent = `データ受信中。検出列数 N = ${N}。`;
+  // 測定画面が非アクティブでも UI を構築しておく（描画ループは v-meas active 時のみ動く）
+}
+
+function buildMeasUI(){
+  // labels row
+  const lr=document.getElementById('labelRow');
+  lr.innerHTML='';
+  labels.forEach((lab,i)=>{
+    const wrap=document.createElement('div');
+    wrap.className='lbl-cell';
+    const tag=document.createElement('div');
+    tag.className='lbl-tag';
+    tag.style.color=COL_PALETTE[i%COL_PALETTE.length];
+    tag.textContent=`列${i+1}`;
+    const inp=document.createElement('input');
+    inp.type='text';
+    inp.value=lab;
+    inp.addEventListener('input', ()=>{
+      labels[i]=inp.value || ('値'+(i+1));
+      saveLabels(columnCount);
+      refreshLiveTilesLabels();
+      refreshChartLabels();
+      refreshModeCTabs();
+    });
+    wrap.appendChild(tag);
+    wrap.appendChild(inp);
+    lr.appendChild(wrap);
+  });
+  // tiles
+  buildLiveTiles();
+  // mode tabs (C)
+  refreshModeCTabs();
+  // charts
+  rebuildCharts();
+}
+
+function buildLiveTiles(){
+  const c=document.getElementById('liveTiles');
+  c.innerHTML='';
+  for(let i=0;i<columnCount;i++){
+    const col=COL_PALETTE[i%COL_PALETTE.length];
+    const t=document.createElement('div');
+    t.className='live-tile';
+    t.style.setProperty('--col', col);
+    t.innerHTML=`
+      <div class="lt-label" data-i="${i}">${escapeHtml(labels[i])}</div>
+      <div class="lt-val" data-vi="${i}">–</div>
+      <div class="lt-max" data-mi="${i}">max(1s): –</div>`;
+    c.appendChild(t);
+  }
+}
+function refreshLiveTilesLabels(){
+  document.querySelectorAll('.lt-label').forEach(el=>{
+    const i=+el.dataset.i;
+    el.textContent=labels[i];
+  });
+}
+function updateLiveTiles(){
+  if(columnCount===0) return;
+  const last = liveBuffer[liveBuffer.length-1];
+  if(!last) return;
+  const now=Date.now();
+  // 直近1秒
+  const last1s = liveBuffer.filter(s=>now - s.t <= 1000);
+  for(let i=0;i<columnCount;i++){
+    const v=last.values[i];
+    document.querySelector(`.lt-val[data-vi="${i}"]`).textContent = (v==null||isNaN(v))?'–':v.toFixed(2);
+    let mx=-Infinity;
+    for(const s of last1s){ const x=s.values[i]; if(x!=null && !isNaN(x) && x>mx) mx=x; }
+    document.querySelector(`.lt-max[data-mi="${i}"]`).textContent = (mx===-Infinity?'max(1s): –':'max(1s): '+mx.toFixed(2));
+  }
+}
+
+/* ===== mode switch ===== */
+function setMode(m){
+  waveMode=m;
+  saveMode();
+  document.querySelectorAll('.modes [data-mode]').forEach(b=>b.classList.toggle('active', b.dataset.mode===m));
+  document.getElementById('modeCTabs').style.display = (m==='C')?'flex':'none';
+  rebuildCharts();
+}
+function refreshModeCTabs(){
+  const c=document.getElementById('modeCTabs');
+  c.innerHTML='';
+  for(let i=0;i<columnCount;i++){
+    const b=document.createElement('button');
+    b.textContent=labels[i];
+    b.className=(i===liveAxisIdx)?'active':'';
+    b.onclick=()=>{ liveAxisIdx=i; refreshModeCTabs(); rebuildCharts(); };
+    c.appendChild(b);
+  }
+}
+
+/* ===== charts ===== */
+function destroyCharts(){
+  liveChartsA.forEach(c=>{try{c.destroy()}catch(e){}});
+  liveChartsA=[];
+  if(liveChartB){try{liveChartB.destroy()}catch(e){};liveChartB=null}
+  if(liveChartC){try{liveChartC.destroy()}catch(e){};liveChartC=null}
+}
+function rebuildCharts(){
+  const area=document.getElementById('chartsArea');
+  destroyCharts();
+  area.innerHTML='';
+  if(columnCount===0) return;
+  if(waveMode==='A'){
+    for(let i=0;i<columnCount;i++){
+      const wrap=document.createElement('div'); wrap.className='chart-wrap';
+      const t=document.createElement('div'); t.className='chart-title'; t.textContent=labels[i]; wrap.appendChild(t);
+      const cv=document.createElement('canvas'); wrap.appendChild(cv);
+      area.appendChild(wrap);
+      const col=COL_PALETTE[i%COL_PALETTE.length];
+      const ch=new Chart(cv.getContext('2d'),{
+        type:'line',
+        data:{labels:[],datasets:[{data:[],borderColor:col,borderWidth:1.5,pointRadius:0,tension:.2,spanGaps:false}]},
+        options:chartOptionsBase()
+      });
+      liveChartsA.push(ch);
+    }
+  } else if(waveMode==='B'){
+    const wrap=document.createElement('div'); wrap.className='chart-wrap tall';
+    const cv=document.createElement('canvas'); wrap.appendChild(cv);
+    area.appendChild(wrap);
+    const datasets=[];
+    for(let i=0;i<columnCount;i++){
+      datasets.push({label:labels[i],data:[],borderColor:COL_PALETTE[i%COL_PALETTE.length],borderWidth:1.5,pointRadius:0,tension:.2,spanGaps:false});
+    }
+    liveChartB=new Chart(cv.getContext('2d'),{
+      type:'line',
+      data:{labels:[],datasets},
+      options:chartOptionsBase({legend:true})
+    });
+  } else if(waveMode==='C'){
+    const wrap=document.createElement('div'); wrap.className='chart-wrap tall';
+    const t=document.createElement('div'); t.className='chart-title'; t.textContent=labels[liveAxisIdx]||'–'; wrap.appendChild(t);
+    const cv=document.createElement('canvas'); wrap.appendChild(cv);
+    area.appendChild(wrap);
+    const col=COL_PALETTE[liveAxisIdx%COL_PALETTE.length];
+    liveChartC=new Chart(cv.getContext('2d'),{
+      type:'line',
+      data:{labels:[],datasets:[{data:[],borderColor:col,borderWidth:2,pointRadius:0,tension:.2,spanGaps:false}]},
+      options:chartOptionsBase()
+    });
+  }
+}
+function chartOptionsBase(opts){
+  const legend=opts && opts.legend;
+  return {
+    animation:false, responsive:true, maintainAspectRatio:false,
+    scales:{
+      x:{display:false},
+      y:{ticks:{font:{size:10}}}
+    },
+    plugins:{legend:{display:!!legend, labels:{font:{size:11}}}}
+  };
+}
+function refreshChartLabels(){
+  if(waveMode==='A'){
+    document.querySelectorAll('.chart-wrap .chart-title').forEach((el,i)=>{ if(labels[i]) el.textContent=labels[i]; });
+  } else if(waveMode==='B' && liveChartB){
+    liveChartB.data.datasets.forEach((d,i)=>{ d.label=labels[i]||('値'+(i+1)); });
+    liveChartB.update('none');
+  } else if(waveMode==='C'){
+    document.querySelectorAll('#chartsArea .chart-title').forEach(el=>{ el.textContent=labels[liveAxisIdx]||'–'; });
+  }
+}
+function updateLiveCharts(){
+  if(columnCount===0 || liveBuffer.length===0) return;
+  const xs = liveBuffer.map((_,i)=>i);
+  if(waveMode==='A'){
+    for(let i=0;i<columnCount;i++){
+      const ch=liveChartsA[i]; if(!ch) continue;
+      ch.data.labels=xs;
+      ch.data.datasets[0].data=liveBuffer.map(s=>s.values[i]);
+      ch.update('none');
+    }
+  } else if(waveMode==='B' && liveChartB){
+    liveChartB.data.labels=xs;
+    for(let i=0;i<columnCount;i++){
+      liveChartB.data.datasets[i].data=liveBuffer.map(s=>s.values[i]);
+    }
+    liveChartB.update('none');
+  } else if(waveMode==='C' && liveChartC){
+    liveChartC.data.labels=xs;
+    liveChartC.data.datasets[0].data=liveBuffer.map(s=>s.values[liveAxisIdx]);
+    liveChartC.update('none');
+  }
+}
+
+/* ===== render loop ===== */
+function tick(){
+  // 更新は v-meas が active のときだけ(過剰描画防止)
+  if(document.getElementById('v-meas').classList.contains('active')){
+    updateLiveTiles();
+    updateLiveCharts();
+  }
+  rafId=requestAnimationFrame(tick);
+}
+
+/* ===== recording ===== */
+function startRec(){
+  if(!bleConnected){ alert('BLEに接続してください'); return; }
+  if(columnCount===0){ alert('まだデータが届いていません'); return; }
+  fullLog=[]; recording=true; recStart=Date.now();
+  document.getElementById('btnRec').disabled=true;
+  document.getElementById('btnStop').disabled=false;
+  document.getElementById('btnSave').disabled=true;
+  document.getElementById('summaryArea').style.display='none';
+  document.getElementById('timerDisp').classList.add('recording');
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval=setInterval(updateTimer, 100);
+}
+function updateTimer(){
+  const sec=(Date.now()-recStart)/1000;
+  const m=Math.floor(sec/60);
+  const s=(sec - m*60).toFixed(1);
+  const ss=(s.length<4?'0'+s:s);
+  document.getElementById('timerDisp').textContent=String(m).padStart(2,'0')+':'+ss;
+  document.getElementById('recCountInfo').textContent=`記録中  ${fullLog.length}サンプル`;
+}
+function stopRec(){
+  recording=false;
+  if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
+  document.getElementById('btnRec').disabled=!bleConnected;
+  document.getElementById('btnStop').disabled=true;
+  document.getElementById('btnSave').disabled=false;
+  document.getElementById('timerDisp').classList.remove('recording');
+  document.getElementById('recCountInfo').textContent=`停止: ${fullLog.length}サンプル / ${((Date.now()-recStart)/1000).toFixed(1)}秒`;
+  showSummary();
+}
+function showSummary(){
+  if(fullLog.length===0){ document.getElementById('summaryArea').style.display='none'; return; }
+  const grid=document.getElementById('summaryGrid');
+  grid.innerHTML='';
+  const stat=computeStats(fullLog, columnCount);
+  for(let i=0;i<columnCount;i++){
+    const col=COL_PALETTE[i%COL_PALETTE.length];
+    const s=stat.cols[i];
+    const div=document.createElement('div');
+    div.className='summary-col';
+    div.style.setProperty('--col', col);
+    div.innerHTML=`<h4>${escapeHtml(labels[i])}</h4>
+      <table>
+        <tr><td>最大</td><td>${fmt(s.max)}</td></tr>
+        <tr><td>最小</td><td>${fmt(s.min)}</td></tr>
+        <tr><td>平均</td><td>${fmt(s.mean)}</td></tr>
+        <tr><td>標準偏差σ</td><td>${fmt(s.std)}</td></tr>
+        <tr><td>件数</td><td>${s.count}</td></tr>
+        <tr><td>記録時間</td><td>${fmt(stat.duration)}s</td></tr>
+        <tr><td>レート</td><td>${fmt(stat.rateHz)}Hz</td></tr>
+        <tr><td>変化量</td><td>${fmt(s.range)}</td></tr>
+        <tr><td>ピーク数</td><td>${s.peaks}</td></tr>
+        <tr><td>ゼロクロス</td><td>${s.zerocross}</td></tr>
+        <tr><td>トレンド</td><td>${signed(s.trend)}</td></tr>
+      </table>`;
+    grid.appendChild(div);
+  }
+  document.getElementById('summaryArea').style.display='';
+}
+function fmt(x){ if(x==null||isNaN(x)) return '–'; return Math.abs(x)>=100?x.toFixed(1):x.toFixed(2); }
+function signed(x){ if(x==null||isNaN(x)) return '–'; const s=x>=0?'+':''; return s+fmt(x); }
+
+/* ===== stats ===== */
+function computeStats(log, N){
+  const cols=[];
+  const T0=log[0]?log[0].t:0;
+  const T1=log[log.length-1]?log[log.length-1].t:0;
+  const duration=Math.max(0,(T1-T0)/1000);
+  const rateHz = duration>0 ? log.length/duration : 0;
+  for(let i=0;i<N;i++){
+    const arr=log.map(s=>s.values[i]).filter(v=>v!=null && !isNaN(v));
+    if(arr.length===0){
+      cols.push({max:null,min:null,mean:null,std:null,count:0,range:null,peaks:0,zerocross:0,trend:null}); continue;
+    }
+    const mx=Math.max(...arr), mn=Math.min(...arr);
+    const sum=arr.reduce((a,b)=>a+b,0);
+    const mean=sum/arr.length;
+    const variance=arr.reduce((a,b)=>a+(b-mean)*(b-mean),0)/arr.length;
+    const std=Math.sqrt(variance);
+    const range=mx-mn;
+    // peaks: mu + 1.5*sigma を超える局所最大、最小間隔 200ms
+    const thresh = mean + 1.5*std;
+    const peaks = countPeaks(log, i, thresh);
+    // zerocross: mean を上下にクロスした回数
+    let zc=0;
+    let prev = arr[0]>=mean ? 1 : -1;
+    for(let k=1;k<arr.length;k++){
+      const cur=arr[k]>=mean?1:-1;
+      if(cur!==prev){ zc++; prev=cur; }
+    }
+    // trend: 前半 vs 後半の平均差
+    const half=Math.floor(arr.length/2);
+    const ma = arr.slice(0,half).reduce((a,b)=>a+b,0)/Math.max(1,half);
+    const mb = arr.slice(half).reduce((a,b)=>a+b,0)/Math.max(1,arr.length-half);
+    const trend=mb-ma;
+    cols.push({max:mx,min:mn,mean,std,count:arr.length,range,peaks,zerocross:zc,trend});
+  }
+  return {cols, duration, rateHz, count:log.length};
+}
+function countPeaks(log, ci, thresh){
+  // 局所最大 + 連続ピーク間の最小間隔 200ms
+  let peaks=0; let lastT=-Infinity;
+  for(let i=1;i<log.length-1;i++){
+    const v=log[i].values[ci];
+    if(v==null||isNaN(v)||v<thresh) continue;
+    const a=log[i-1].values[ci];
+    const b=log[i+1].values[ci];
+    if((a==null||a<=v) && (b==null||b<=v)){
+      if(log[i].t - lastT >= 200){ peaks++; lastT=log[i].t; }
+    }
+  }
+  return peaks;
+}
+
+/* ===== save take ===== */
+function openSaveDialog(){
+  if(fullLog.length===0){ alert('記録データがありません'); return; }
+  if(takes.length>=MAX_TAKES){ alert('テイクは最大 '+MAX_TAKES+' 件までです'); return; }
+  document.getElementById('saveName').value='テイク'+(takes.length+1);
+  document.getElementById('saveMemo').value='';
+  document.getElementById('saveDlg').classList.add('show');
+}
+function closeSaveDialog(){ document.getElementById('saveDlg').classList.remove('show'); }
+function confirmSave(){
+  const name=document.getElementById('saveName').value.trim();
+  if(!name){ alert('名前は必須です'); return; }
+  const memo=document.getElementById('saveMemo').value.trim();
+  const stat=computeStats(fullLog, columnCount);
+  const take={
+    id:Date.now(),
+    name, memo,
+    color: TAKE_COLORS[takes.length%TAKE_COLORS.length],
+    fullLog: fullLog.slice(),
+    N: columnCount,
+    labels: labels.slice(),
+    stat
+  };
+  takes.push(take);
+  closeSaveDialog();
+  document.getElementById('btnSave').disabled=true;
+  document.getElementById('summaryArea').style.display='none';
+  fullLog=[];
+  document.getElementById('recCountInfo').textContent='保存しました。次の記録を開始できます。';
+  refreshNavEnabled();
+}
+
+/* ===== takes list ===== */
+function renderTakeList(){
+  const list=document.getElementById('takeList');
+  if(takes.length===0){
+    list.innerHTML='<p class="muted">まだテイクがありません。② 測定で記録 → 保存してください。</p>';
+    document.getElementById('takesHint').textContent=`現在 0 / ${MAX_TAKES} テイク`;
+    return;
+  }
+  document.getElementById('takesHint').textContent=`現在 ${takes.length} / ${MAX_TAKES} テイク`;
+  list.innerHTML='';
+  takes.forEach(tk=>{
+    const dt=new Date(tk.id);
+    const ts=`${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+    const div=document.createElement('div');
+    div.className='take-card';
+    div.style.setProperty('--col', tk.color);
+    const colsTxt = tk.labels.map((l,i)=>{
+      const s=tk.stat.cols[i];
+      return `<span style="color:${COL_PALETTE[i%COL_PALETTE.length]};font-weight:700">${escapeHtml(l)}</span>: max ${fmt(s.max)} / min ${fmt(s.min)} / σ ${fmt(s.std)} / ピーク ${s.peaks}`;
+    }).join(' &nbsp; ');
+    div.innerHTML=`
+      <div class="th">
+        <div>
+          <div class="name">${escapeHtml(tk.name)}</div>
+          <div class="meta">記録: ${ts} / N=${tk.N} / ${tk.stat.count}サンプル / ${fmt(tk.stat.duration)}s / ${fmt(tk.stat.rateHz)}Hz</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn" onclick="exportTake(${tk.id})">CSV</button>
+          <button class="btn outline" onclick="deleteTake(${tk.id})">削除</button>
+        </div>
+      </div>
+      ${tk.memo?`<div class="memo">📝 ${escapeHtml(tk.memo)}</div>`:''}
+      <div class="meta" style="margin-top:6px;line-height:1.7">${colsTxt}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+function deleteTake(id){
+  if(!confirm('このテイクを削除しますか？')) return;
+  takes = takes.filter(t=>t.id!==id);
+  renderTakeList();
+  refreshNavEnabled();
+}
+
+/* ===== CSV export ===== */
+function exportTake(id){
+  const tk=takes.find(t=>t.id===id);
+  if(!tk) return;
+  const csv = buildCsvForTake(tk);
+  const fn = `wavegear_${sanitize(tk.name)}_${stamp(tk.id)}.csv`;
+  downloadCsv(fn, csv);
+}
+function exportAll(){
+  if(takes.length===0){ alert('テイクがありません'); return; }
+  if(takes.length===1){ exportTake(takes[0].id); return; }
+  const csv = buildCsvForAll();
+  const fn = `wavegear_all_${stamp(Date.now())}.csv`;
+  downloadCsv(fn, csv);
+}
+function buildCsvForTake(tk){
+  const lines=[];
+  lines.push('# WAVE GEAR Export');
+  lines.push('# Take: '+tk.name);
+  if(tk.memo) lines.push('# Memo: '+tk.memo);
+  lines.push('# Recorded: '+humanTs(tk.id));
+  lines.push(`# Duration: ${fmt(tk.stat.duration)}s / Samples: ${tk.stat.count} / Rate: ${fmt(tk.stat.rateHz)}Hz`);
+  lines.push('# Columns: '+tk.N);
+  for(let i=0;i<tk.N;i++){
+    const s=tk.stat.cols[i];
+    lines.push(`# Column${i+1} label: ${tk.labels[i]} / max=${fmt(s.max)} min=${fmt(s.min)} mean=${fmt(s.mean)} std=${fmt(s.std)} range=${fmt(s.range)} peaks=${s.peaks} zerocross=${s.zerocross} trend=${signed(s.trend)}`);
+  }
+  lines.push('#');
+  lines.push('time_ms,'+tk.labels.map(escapeCsv).join(','));
+  const t0=tk.fullLog[0]?tk.fullLog[0].t:0;
+  for(const s of tk.fullLog){
+    lines.push((s.t-t0)+','+s.values.map(v=>v==null?'':v).join(','));
+  }
+  return lines.join('\n');
+}
+function buildCsvForAll(){
+  const lines=[];
+  lines.push('# WAVE GEAR Export (all takes)');
+  lines.push('# Generated: '+humanTs(Date.now()));
+  lines.push('# Takes: '+takes.length);
+  // 列数はテイクごとに異なる可能性があるので、最大Nを取る
+  const maxN=Math.max(...takes.map(t=>t.N));
+  const labelsHdr=[];
+  for(let i=0;i<maxN;i++){
+    labelsHdr.push('値'+(i+1));
+  }
+  lines.push('#');
+  lines.push('take_id,take_name,time_ms,'+labelsHdr.join(','));
+  for(const tk of takes){
+    const t0=tk.fullLog[0]?tk.fullLog[0].t:0;
+    for(const s of tk.fullLog){
+      const vals=Array(maxN).fill('');
+      s.values.forEach((v,i)=>{ if(i<maxN) vals[i] = (v==null?'':v); });
+      lines.push(`${tk.id},${escapeCsv(tk.name)},${s.t-t0},${vals.join(',')}`);
+    }
+  }
+  return lines.join('\n');
+}
+function downloadCsv(name, content){
+  // BOM 付き UTF-8
+  const blob=new Blob(['﻿'+content], {type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+}
+function sanitize(s){ return String(s).replace(/[^a-zA-Z0-9一-龯ぁ-んァ-ヶ_-]/g,'_'); }
+function stamp(ms){ const d=new Date(ms); return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); }
+function humanTs(ms){ const d=new Date(ms); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function escapeCsv(s){ s=String(s==null?'':s); if(/[,"\n\r]/.test(s)) return '"'+s.replace(/"/g,'""')+'"'; return s; }
+function escapeHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ===== compare ===== */
+let cmpMode='overlay';
+let cmpAxis='pct';
+let cmpVisible={};   // takeId -> bool
+let cmpCharts=[];
+function setCmpMode(m){ cmpMode=m; document.querySelectorAll('[data-cmpmode]').forEach(b=>b.classList.toggle('active', b.dataset.cmpmode===m)); drawCompare(); }
+function setCmpAxis(a){ cmpAxis=a; document.querySelectorAll('[data-cmpaxis]').forEach(b=>b.classList.toggle('active', b.dataset.cmpaxis===a)); drawCompare(); }
+function openCompare(){
+  if(takes.length<2){
+    document.getElementById('cmpChecks').innerHTML='';
+    document.getElementById('cmpCharts').innerHTML='<p class="muted">テイクが2件以上保存されると比較できます。</p>';
+    document.getElementById('cmpStats').innerHTML='';
+    return;
+  }
+  takes.forEach(t=>{ if(cmpVisible[t.id]===undefined) cmpVisible[t.id]=true; });
+  const c=document.getElementById('cmpChecks');
+  c.innerHTML='';
+  takes.forEach(tk=>{
+    const lab=document.createElement('label');
+    lab.className='cmp-check'+(cmpVisible[tk.id]?'':' off');
+    lab.style.setProperty('--col', tk.color);
+    lab.style.color=tk.color;
+    lab.innerHTML=`<input type="checkbox" ${cmpVisible[tk.id]?'checked':''}> ${escapeHtml(tk.name)}`;
+    lab.querySelector('input').addEventListener('change', e=>{
+      cmpVisible[tk.id]=e.target.checked;
+      lab.classList.toggle('off', !e.target.checked);
+      drawCompare();
+    });
+    c.appendChild(lab);
+  });
+  drawCompare();
+}
+function drawCompare(){
+  const area=document.getElementById('cmpCharts');
+  cmpCharts.forEach(c=>{try{c.destroy()}catch(e){}});
+  cmpCharts=[];
+  area.innerHTML='';
+  const visible=takes.filter(t=>cmpVisible[t.id]);
+  if(visible.length<1){ area.innerHTML='<p class="muted">表示するテイクを選んでください。</p>'; return; }
+
+  // 列数は最大値で
+  const maxN = Math.max(...visible.map(t=>t.N));
+
+  const buildDataset = (tk, ci)=>{
+    // ダウンサンプリング 1000 点
+    const log=tk.fullLog;
+    if(log.length===0) return {data:[], labels:[]};
+    const step=Math.max(1, Math.ceil(log.length/1000));
+    const t0=log[0].t;
+    const tEnd=log[log.length-1].t;
+    const dur=Math.max(1,tEnd-t0);
+    const data=[]; const xs=[];
+    for(let i=0;i<log.length;i+=step){
+      const s=log[i];
+      const x = (cmpAxis==='pct') ? ((s.t-t0)/dur*100) : (s.t-t0);
+      xs.push(x);
+      data.push({x, y:s.values[ci]});
+    }
+    return {data, xs};
+  };
+
+  if(cmpMode==='overlay'){
+    for(let i=0;i<maxN;i++){
+      const wrap=document.createElement('div'); wrap.className='chart-wrap tall';
+      const t=document.createElement('div'); t.className='chart-title'; t.textContent='列'+(i+1); wrap.appendChild(t);
+      const cv=document.createElement('canvas'); wrap.appendChild(cv);
+      area.appendChild(wrap);
+      const datasets=[];
+      visible.forEach(tk=>{
+        if(i>=tk.N) return;
+        const dd=buildDataset(tk,i);
+        datasets.push({label:tk.name+' / '+(tk.labels[i]||'値'+(i+1)), data:dd.data, borderColor:tk.color, backgroundColor:tk.color, borderWidth:1.6, pointRadius:0, tension:.2, spanGaps:false});
+      });
+      const ch=new Chart(cv.getContext('2d'),{
+        type:'line',
+        data:{datasets},
+        options:{
+          animation:false, responsive:true, maintainAspectRatio:false, parsing:false,
+          scales:{ x:{type:'linear', title:{display:true, text: cmpAxis==='pct'?'進捗 %':'時刻 ms', font:{size:10}}}, y:{ticks:{font:{size:10}}} },
+          plugins:{legend:{display:true, labels:{font:{size:10}}}}
+        }
+      });
+      cmpCharts.push(ch);
+    }
+  } else {
+    // stack: テイクごとに 1 セクション、その中に列数分のグラフを縦並び
+    visible.forEach(tk=>{
+      const sec=document.createElement('div');
+      sec.style.borderLeft='6px solid '+tk.color;
+      sec.style.padding='6px 10px';
+      sec.style.marginBottom='12px';
+      sec.style.background='#fff';
+      sec.innerHTML=`<div style="font-weight:900;color:${tk.color};font-size:14px;margin-bottom:6px">${escapeHtml(tk.name)}</div>`;
+      area.appendChild(sec);
+      for(let i=0;i<tk.N;i++){
+        const wrap=document.createElement('div'); wrap.className='chart-wrap';
+        const t=document.createElement('div'); t.className='chart-title'; t.textContent=tk.labels[i]||'値'+(i+1); wrap.appendChild(t);
+        const cv=document.createElement('canvas'); wrap.appendChild(cv);
+        sec.appendChild(wrap);
+        const dd=buildDataset(tk,i);
+        const ch=new Chart(cv.getContext('2d'),{
+          type:'line',
+          data:{datasets:[{label:tk.labels[i]||'値'+(i+1), data:dd.data, borderColor:tk.color, borderWidth:1.5, pointRadius:0, tension:.2, spanGaps:false}]},
+          options:{
+            animation:false, responsive:true, maintainAspectRatio:false, parsing:false,
+            scales:{ x:{type:'linear', title:{display:true, text: cmpAxis==='pct'?'進捗 %':'時刻 ms', font:{size:10}}}, y:{ticks:{font:{size:10}}} },
+            plugins:{legend:{display:false}}
+          }
+        });
+        cmpCharts.push(ch);
+      }
+    });
+  }
+  buildCmpStatsTable(visible);
+}
+function buildCmpStatsTable(visible){
+  const t=document.getElementById('cmpStats');
+  if(visible.length===0){ t.innerHTML=''; return; }
+  const maxN = Math.max(...visible.map(tk=>tk.N));
+  // 1テイクごとに 列数分の行をまとめる: ヘッダ = テイク名 / 各列の指標
+  const cols=['count','duration','rate','max','min','mean','std','range','peaks','zerocross','trend'];
+  const colLbls=['件数','時間s','Hz','max','min','mean','σ','range','peaks','zc','trend'];
+  let html='<thead><tr><th>テイク</th><th>列</th>';
+  colLbls.forEach(l=>html+=`<th>${l}</th>`);
+  html+='</tr></thead><tbody>';
+  // 列ごとにベスト値判定: max 最大、min 最小、std 最小、peaks 最大、zerocross 最大、range 最大、trend abs 最大
+  const best={};
+  for(let i=0;i<maxN;i++){
+    const arr=visible.filter(tk=>i<tk.N).map(tk=>tk.stat.cols[i]);
+    if(arr.length===0) continue;
+    best[i] = {
+      max: Math.max(...arr.map(s=>s.max??-Infinity)),
+      min: Math.min(...arr.map(s=>s.min??Infinity)),
+      std: Math.min(...arr.filter(s=>s.std!=null).map(s=>s.std)),
+      range: Math.max(...arr.map(s=>s.range??-Infinity)),
+      peaks: Math.max(...arr.map(s=>s.peaks||0)),
+      zerocross: Math.max(...arr.map(s=>s.zerocross||0)),
+    };
+  }
+  visible.forEach(tk=>{
+    for(let i=0;i<tk.N;i++){
+      const s=tk.stat.cols[i];
+      html+=`<tr><td>${escapeHtml(tk.name)}</td><td style="color:${COL_PALETTE[i%COL_PALETTE.length]};font-weight:700">${escapeHtml(tk.labels[i]||'値'+(i+1))}</td>`;
+      const vals={
+        count:tk.stat.count, duration:fmt(tk.stat.duration), rate:fmt(tk.stat.rateHz),
+        max:fmt(s.max), min:fmt(s.min), mean:fmt(s.mean), std:fmt(s.std),
+        range:fmt(s.range), peaks:s.peaks, zerocross:s.zerocross, trend:signed(s.trend)
+      };
+      const bestKeys={max:s.max===best[i]?.max, min:s.min===best[i]?.min, std:s.std===best[i]?.std, range:s.range===best[i]?.range, peaks:s.peaks===best[i]?.peaks, zerocross:s.zerocross===best[i]?.zerocross};
+      cols.forEach(k=>{
+        const cls = bestKeys[k] ? ' class="best"' : '';
+        html+=`<td${cls}>${vals[k]}</td>`;
+      });
+      html+='</tr>';
+    }
+  });
+  html+='</tbody>';
+  t.innerHTML=html;
+}
+
+/* ===== reset ===== */
+function resetAll(){
+  if(!confirm('全テイク・記録・ラベルをクリアしますか？(BLE接続は維持)')) return;
+  takes=[]; fullLog=[]; recording=false;
+  document.getElementById('summaryArea').style.display='none';
+  document.getElementById('btnSave').disabled=true;
+  document.getElementById('recCountInfo').textContent='';
+  document.getElementById('timerDisp').textContent='00:00.0';
+  refreshNavEnabled();
+  goTo('v-meas');
+}
+
+/* ===== boot ===== */
+function boot(){
+  // mode 復元
+  document.querySelectorAll('.modes [data-mode]').forEach(b=>b.classList.toggle('active', b.dataset.mode===waveMode));
+  document.getElementById('modeCTabs').style.display = (waveMode==='C')?'flex':'none';
+  // diag 復元
+  if(loadDiagOpen()) toggleDiag();
+  updateDiagUI();
+  setInterval(checkPartialLineTimeout, 500);
+  rafId=requestAnimationFrame(tick);
+  refreshNavEnabled();
+}
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
