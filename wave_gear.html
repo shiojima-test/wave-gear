@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WAVE GEAR v1.0</title>
+<title>WAVE GEAR v1.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -139,7 +139,7 @@ footer.foot{padding:16px;text-align:center;font-size:11px;color:var(--muted)}
     <div class="badge">WG</div>
     <div>
       <div class="title">WAVE GEAR</div>
-      <div class="subtitle">UNIVERSAL WAVEFORM VIEWER v1.0</div>
+      <div class="subtitle">UNIVERSAL WAVEFORM VIEWER v1.1</div>
     </div>
   </div>
   <div class="hz zero" id="hzLbl">– Hz</div>
@@ -278,11 +278,11 @@ footer.foot{padding:16px;text-align:center;font-size:11px;color:var(--muted)}
   </div>
 </div>
 
-<footer class="foot">© SchooMy, Inc. — WAVE GEAR v1.0</footer>
+<footer class="foot">© SchooMy, Inc. — WAVE GEAR v1.1</footer>
 
 <script>
 /* ============================================================
-   WAVE GEAR v1.0 — Universal Waveform Viewer
+   WAVE GEAR v1.1 — Universal Waveform Viewer
    ============================================================ */
 
 const SVC_UUID='6e400001-b5b3-f393-e0a9-e50e24dcca9e';
@@ -983,9 +983,27 @@ function buildCsvForAll(){
   }
   return lines.join('\n');
 }
-function downloadCsv(name, content){
-  // BOM 付き UTF-8
+async function downloadCsv(name, content){
+  // BOM 付き UTF-8（Excel日本語対策）
   const blob=new Blob(['﻿'+content], {type:'text/csv;charset=utf-8'});
+  // iOS (Bluefy/Safari) は a.download が効かないので、共有シート経由で保存する
+  try{
+    if(navigator.canShare){
+      const file=new File([blob], name, {type:'text/csv'});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], title:name});
+        return;
+      }
+    }
+  }catch(err){
+    // ユーザーが共有をキャンセルした場合は何もしない
+    if(err && err.name==='AbortError') return;
+    // それ以外の失敗は下のリンク方式にフォールバック
+  }
+  // PC Chrome / Android: 従来どおりのダウンロード
+  saveCsvViaLink(name, blob);
+}
+function saveCsvViaLink(name, blob){
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
   a.href=url; a.download=name;
